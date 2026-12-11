@@ -511,7 +511,7 @@ footer{text-align:center;padding:16px;color:var(--tinta-suave);font-family:var(-
         <thead>
           <tr>
             <th>ID</th><th>Servicio / Efector</th><th>Domicilio</th><th>Locador</th>
-            <th>Expediente</th><th>Fin de contrato</th><th class="num">Monto ($)</th>
+            <th>Acto / contrato actual</th><th>Fin de contrato</th><th class="num">Monto ($)</th>
             <th>Estado trámite</th><th>Vigencia</th><th>Acciones</th>
           </tr>
         </thead>
@@ -629,7 +629,7 @@ footer{text-align:center;padding:16px;color:var(--tinta-suave);font-family:var(-
         <div class="campo"><label>Locador</label><input type="text" id="f-locador"></div>
       </div>
       <div class="grid2">
-        <div class="campo"><label>Expediente</label><input type="text" id="f-expediente"></div>
+        <div class="campo"><label>Acto administrativo / contrato vigente</label><input type="text" id="f-expediente" placeholder="Referencia principal actual"></div>
         <div class="campo"><label>Índice de actualización</label><input type="text" id="f-indice"></div>
       </div>
       <div class="grid2">
@@ -653,7 +653,7 @@ footer{text-align:center;padding:16px;color:var(--tinta-suave);font-family:var(-
       </div>
       <div class="config-note" id="aviso-renovacion" style="display:none;margin-bottom:0;">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        Al renovar, el contrato actual (expediente, fechas, índice y monto) se guarda automáticamente en el <b>historial de contratos anteriores</b>. Cargá arriba el <b>nuevo número de expediente</b>.
+        Al renovar, el acto/contrato vigente se conserva en el historial. Cargá aquí la referencia del <b>acto o contrato vigente</b>; los demás actos y expedientes se administran en el detalle del inmueble.
       </div>
     </div>
     <div class="modal-foot">
@@ -1346,6 +1346,9 @@ document.querySelectorAll(".pill").forEach(p=>{
 });
 
 /* ---------- Modal detalle + historial ---------- */
+async function guardarRelacionado(action,data){const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({action,data,usuario:USUARIO_ACTUAL})}).then(r=>r.json());if(!res.ok)throw new Error(res.error||"No se pudo guardar");return res.data;}
+window.agregarExpediente=async function(id){const numero=prompt("Número de expediente:");if(!numero||!numero.trim())return;const caratula=prompt("Carátula u objeto (opcional):","")||"";try{await guardarRelacionado("add_expediente",{id_inmueble:id,numero:numero.trim(),caratula});mostrarToast("Expediente agregado");await window.abrirDetalle(id);}catch(e){mostrarToast(e.message||"No se pudo guardar el expediente","error");}};
+window.agregarActo=async function(id){const tipo=prompt("Tipo de acto: CONTRATO, RESOLUCIÓN, PRÓRROGA, ADENDA u OTRO","CONTRATO");if(!tipo)return;const referencia=prompt("Número o referencia del acto:");if(!referencia||!referencia.trim())return;try{await guardarRelacionado("add_acto",{id_inmueble:id,tipo:tipo.trim().toUpperCase(),referencia:referencia.trim()});mostrarToast("Acto administrativo agregado");await window.abrirDetalle(id);}catch(e){mostrarToast(e.message||"No se pudo guardar el acto","error");}};
 const modalDetalleBg = document.getElementById("modal-detalle-bg");
 let ID_DETALLE_ACTUAL = null;
 let HISTORIAL_CONTRATOS_ACTUAL = [];
@@ -1360,6 +1363,8 @@ window.abrirDetalle = async function(id){
 
   let historial = [];
   let documentacion = [];
+  let expedientes = [];
+  let actos = [];
   let historialMontos = [];
   let complemento = {};
   let pendientes = [];
@@ -1370,17 +1375,19 @@ window.abrirDetalle = async function(id){
       const rdet = await fetch(`${API_URL}?action=detalle&id=${id}`).then(x=>x.json()).catch(()=>({ok:false}));
       if(rdet.ok){
         const d = rdet.data;
-        historial = d.historial || []; documentacion = d.documentacion || []; historialMontos = d.historial_montos || [];
+        historial = d.historial || []; documentacion = d.documentacion || []; expedientes = d.expedientes || []; actos = d.actos || []; historialMontos = d.historial_montos || [];
         complemento = d.complemento || {}; pendientes = d.pendientes || []; archivosAlquiler = d.archivos || [];
       }else{
         // backend sin actualizar: camino viejo (6 llamadas)
-        const [rh, rd, rm, rc, rp, ra] = await Promise.all([
+        const [rh, rd, rm, rc, rp, ra, re, rt] = await Promise.all([
           fetch(`${API_URL}?action=historial&id=${id}`).then(x=>x.json()),
           fetch(`${API_URL}?action=documentacion&id=${id}`).then(x=>x.json()),
           fetch(`${API_URL}?action=historial_montos&id=${id}`).then(x=>x.json()),
           fetch(`${API_URL}?action=alquiler_complemento&id=${id}`).then(x=>x.json()),
           fetch(`${API_URL}?action=alquiler_pendientes&id=${id}`).then(x=>x.json()),
-          fetch(`${API_URL}?action=alquiler_archivos&id=${id}`).then(x=>x.json())
+          fetch(`${API_URL}?action=alquiler_archivos&id=${id}`).then(x=>x.json()),
+          fetch(`${API_URL}?action=expedientes&id=${id}`).then(x=>x.json()),
+          fetch(`${API_URL}?action=actos&id=${id}`).then(x=>x.json())
         ]);
         if(rh.ok) historial = rh.data;
         if(rd.ok) documentacion = rd.data;
@@ -1388,6 +1395,8 @@ window.abrirDetalle = async function(id){
         if(rc.ok) complemento = rc.data || {};
         if(rp.ok) pendientes = rp.data || [];
         if(ra.ok) archivosAlquiler = ra.data || [];
+        if(re.ok) expedientes = re.data || [];
+        if(rt.ok) actos = rt.data || [];
       }
     }catch(e){ /* silencioso: se muestra igual el detalle base */
     }finally{
@@ -1404,12 +1413,20 @@ window.abrirDetalle = async function(id){
       <div class="detalle-item"><label>Servicio / Efector</label><div class="val">${r["Servicio / Efector"]||"—"}</div></div>
       <div class="detalle-item"><label>Domicilio</label><div class="val">${r["Domicilio"]||"—"}</div></div>
       <div class="detalle-item"><label>Locador</label><div class="val">${r["Locador"]||"—"}</div></div>
-      <div class="detalle-item"><label>Expediente</label><div class="val">${r["Expediente"]||"—"}</div></div>
+      <div class="detalle-item"><label>Acto / contrato vigente</label><div class="val">${esc(r["Expediente"])||"—"}</div></div>
       <div class="detalle-item"><label>Inicio de contrato</label><div class="val">${formatoFecha(r["Fecha Inicio"])}</div></div>
       <div class="detalle-item"><label>Fin de contrato</label><div class="val">${formatoFecha(r["Fecha Fin"])}</div></div>
       <div class="detalle-item"><label>Monto actual</label><div class="val">${formatoMoneda(r["Monto Actual ($)"])}</div></div>
       <div class="detalle-item"><label>Vigencia</label><div class="val">${badgeVigencia(r["Estado Vigencia"], r["Días para Vencer"])}</div></div>
     </div>
+
+    <div class="tag-h3">Expedientes del inmueble</div>
+    ${expedientes.length===0 ? '<div class="vacio-panel" style="background:#fff;border:1px solid var(--linea);">Todavía no hay expedientes cargados.</div>' : '<table class="tabla-historial"><thead><tr><th>Número</th><th>Carátula / objeto</th><th>Estado</th></tr></thead><tbody>'+expedientes.map(e=>'<tr><td>'+esc(e["Número de Expediente"])+'</td><td>'+(esc(e["Carátula / Objeto"])||"—")+'</td><td>'+(esc(e["Estado"])||"—")+'</td></tr>').join("")+'</tbody></table>'}
+    <button class="btn btn-sm" style="margin-top:8px;" onclick="agregarExpediente(${id})">+ Agregar expediente</button>
+
+    <div class="tag-h3">Actos administrativos y contratos</div>
+    ${actos.length===0 ? '<div class="vacio-panel" style="background:#fff;border:1px solid var(--linea);">Todavía no hay actos cargados. Al crear un inmueble se incorpora la referencia del acto/contrato vigente.</div>' : '<table class="tabla-historial"><thead><tr><th>Tipo</th><th>Número / referencia</th><th>Vigencia</th><th>Estado</th></tr></thead><tbody>'+actos.map(a=>'<tr><td>'+esc(a["Tipo de Acto"])+'</td><td>'+(esc(a["Número / Referencia"])||"—")+'</td><td>'+formatoFecha(a["Fecha Inicio Vigencia"])+' – '+formatoFecha(a["Fecha Fin Vigencia"])+'</td><td>'+(esc(a["Estado"])||"—")+'</td></tr>').join("")+'</tbody></table>'}
+    <button class="btn btn-sm" style="margin-top:8px;" onclick="agregarActo(${id})">+ Agregar acto / contrato</button>
 
     <div class="tag-h3">Evolución del monto pagado</div>
     <div id="bloque-evolucion-montos"><div class="vacio-panel" style="background:#fff;border:1px solid var(--linea);">Cargando…</div></div>
