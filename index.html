@@ -158,9 +158,14 @@ tr.dim td{opacity:.55}.over{color:var(--bad);font-weight:700}
 .enter .bfill{animation:growX .9s .25s var(--ease) both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-@media(min-width:1201px) and (max-width:1560px){.brand small{display:none}.who .lb,.who-m b{display:none}.who button{padding:9px}}
+
+.calc{padding:16px}.calcframe{display:flex;justify-content:center;background:linear-gradient(180deg,#fafdfd,#f1f6f7);border:1px solid var(--line);border-radius:14px;padding:12px}
+.calcframe iframe{width:100%;max-width:820px;height:clamp(600px,calc(100vh - 300px),860px);border:0;border-radius:10px;background:#fff;box-shadow:var(--sh)}
+.hl .tli .nx{border-top:1px dashed var(--line)}
+@media(max-width:720px){.calc{padding:12px}.calcframe{padding:6px;border-radius:12px}.calcframe iframe{height:clamp(640px,90vh,920px);border-radius:8px}}
+@media(min-width:1321px) and (max-width:1620px){.brand small{display:none}.who .lb,.who-m b{display:none}.who button{padding:9px}}
 /* ── Celular y tablet ── */
-@media(max-width:1200px){
+@media(max-width:1320px){
   .burger{display:inline-flex;align-items:center;justify-content:center}
   .menu{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:linear-gradient(180deg,var(--navy-d),var(--navy));z-index:39;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;padding:76px 16px 20px;transform:translateX(105%);transition:transform .32s var(--ease);box-shadow:-12px 0 40px rgba(0,0,0,.35);overflow:auto}
   body.menu-open .menu{transform:none}
@@ -210,6 +215,8 @@ tr.dim td{opacity:.55}.over{color:var(--bad);font-weight:700}
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H9M12 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h7"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M18 15v4l2.5 1.5"/><circle cx="18" cy="17" r="4"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7L10.2 18.7a1.7 1.7 0 0 1-2.4-2.4L15.5 8.6"/></symbol>
 </defs></svg>
 <header class="top"><div class="hwrap">
@@ -220,8 +227,9 @@ tr.dim td{opacity:.55}.over{color:var(--bad);font-weight:700}
       <button data-act="nav" data-v="inicio" class="on"><svg class="ic"><use href="#i-home"/></svg><span>Inicio</span></button>
       <button data-act="nav" data-v="alquileres"><svg class="ic"><use href="#i-building"/></svg><span>Alquileres</span></button>
       <button data-act="nav" data-v="posibles"><svg class="ic"><use href="#i-search"/></svg><span>Posibles alquileres</span></button>
-      <button data-act="nav" data-v="docs"><svg class="ic"><use href="#i-doc"/></svg><span>Actos y documentos</span></button>
-      <button data-act="nav" data-v="montos"><svg class="ic"><use href="#i-coin"/></svg><span>Montos e historial</span></button>
+      <button data-act="nav" data-v="docs"><svg class="ic"><use href="#i-doc"/></svg><span>Resoluciones</span></button>
+      <button data-act="nav" data-v="calculo"><svg class="ic"><use href="#i-calc"/></svg><span>Cálculo de alquiler</span></button>
+      <button data-act="nav" data-v="historial"><svg class="ic"><use href="#i-log"/></svg><span>Historial</span></button>
     </nav>
     <div class="who-m"><span class="avatar" id="avatar">?</span><div><b id="whoName"></b><small>Sesión activa</small></div></div>
     <div class="who"><button data-act="reload" title="Actualizar datos"><svg class="ic"><use href="#i-refresh"/></svg><span class="lb">Actualizar</span></button><button data-act="logout" title="Cerrar sesión"><svg class="ic"><use href="#i-logout"/></svg><span class="lb">Salir</span></button></div>
@@ -254,7 +262,25 @@ tr.dim td{opacity:.55}.over{color:var(--bad);font-weight:700}
     <div id="posList"></div>
   </section>
   <section id="v-docs" class="hidden"></section>
-  <section id="v-montos" class="hidden"></section>
+  <section id="v-calculo" class="hidden">
+    <div class="panel calc">
+      <h2>Cálculo de alquiler</h2>
+      <p class="mut" style="margin-top:0">Calculadora de actualización de alquileres. Cargá los datos del contrato y obtené el nuevo valor; después registralo en la ficha con «Actualizar monto».</p>
+      <div class="calcframe"><iframe id="calcFrame" title="Calculadora de alquileres" data-src="https://arquiler.com/mini?theme=light&backgroundColor=ffffff" width="800" height="600" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+      <div class="tools" style="margin:12px 0 0"><span class="mut">¿No se ve o querés usarla más grande?</span><a class="btn ghost" href="https://arquiler.com/" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a></div>
+    </div>
+  </section>
+  <section id="v-historial" class="hidden">
+    <p class="mut" style="margin-top:0">Registro de todo lo que se hace en el sistema: altas, cambios, bajas y archivos. Cada alquiler y cada opción tienen además su propio historial en la ficha.</p>
+    <div class="bar">
+      <input id="hq" type="search" placeholder="Buscar en el historial">
+      <select id="hmod"><option value="">Todos los módulos</option></select>
+      <select id="htipo"><option value="">Todos los tipos</option><option>ALTA</option><option>MODIFICACIÓN</option><option>BAJA</option><option>ARCHIVO</option></select>
+      <select id="husr"><option value="">Todos los usuarios</option></select>
+      <button class="ghost" data-act="exportH">Exportar CSV</button>
+    </div>
+    <div id="histList"></div>
+  </section>
 </main>
 
 <div id="scrim" class="scrim" data-act="closeFicha"></div>
@@ -271,7 +297,7 @@ tr.dim td{opacity:.55}.over{color:var(--bad);font-weight:700}
 
 <script>
 /* ═════════ CONFIGURACIÓN ═════════ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyhhz8MFnbI9W_-T7mMPliBj7F4NZWd4yU0OEtW-9lNPddrsCclWXcuMjh9kc6_xN1c/exec'; // URL de la aplicación web (termina en /exec)
+const API_URL = 'PEGAR_URL_IMPLEMENTACION_APPS_SCRIPT_AQUI'; // URL de la aplicación web (termina en /exec)
 const DIAS_ALERTA = 60;
 
 /* ═════════ UTILIDADES ═════════ */
@@ -383,7 +409,7 @@ $('loginForm').onsubmit = e => {
 };
 
 /* ═════════ VISTAS ═════════ */
-function renderAll(){ setWho(); renderInicio(); renderList(); renderPosibles(); renderDocs(); renderMontos(); if (ficha) renderFicha(); if (opcFicha) renderOpc(); }
+function renderAll(){ setWho(); renderInicio(); renderList(); renderPosibles(); renderDocs(); renderHist(); if (ficha) renderFicha(); if (opcFicha) renderOpc(); }
 
 function kcard(lbl, n, sub, cls, icon, isMoney){
   return `<div class="card ${cls || ''}"><span class="chip">${ic(icon)}</span><div class="lbl">${lbl}</div><div class="num" data-count="${n}"${isMoney ? ' data-fmt="m"' : ''}>${isMoney ? money(n) : n}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
@@ -407,7 +433,7 @@ function renderInicio(){
     ${kcard('Vencen en ' + DIAS_ALERTA + ' días', c.prox, '', 'k-amber', 'clock')}
     ${kcard('Total mensual', tot.all, 'Anual aprox. ' + money(tot.all*12), 'k-teal', 'coin', true)}
     ${kcard('Posibles alquileres', opcionesEnJuego().length, DB.necesidades.filter(necActiva).length + ' búsquedas abiertas' + (accionesAtrasadas() ? ' · <b style="color:var(--bad)">' + accionesAtrasadas() + ' atrasadas</b>' : ''), 'k-violet', 'search')}
-    ${kcard('Documentos', DB.documentos.length, DB.actos.length + ' actos · ' + DB.expedientes.length + ' expedientes', 'k-accent', 'doc')}
+    ${kcard('Documentos', DB.documentos.length, DB.actos.length + ' resoluciones · ' + DB.expedientes.length + ' expedientes', 'k-accent', 'doc')}
   </div>
   <div class="grid2">
     <div class="panel"><h2>Requieren atención</h2>${atencion.length ? `<div class="tablewrap"><table><thead><tr><th>Dependencia</th><th>Domicilio</th><th>Fin</th><th>Estado</th></tr></thead><tbody>${atencion.map(x => `<tr><td><button class="lnk" data-act="ficha" data-id="${esc(x.ID)}">${esc(x['Dependencia / Oficina'])}</button></td><td>${esc(x.Domicilio)}</td><td class="nw">${fmtDate(x['Fin contrato'])}<div class="mut">${relDias(x)}</div></td><td>${badge(estado(x))}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">No hay contratos vencidos ni por vencer en ${DIAS_ALERTA} días.</div>`}</div>
@@ -441,21 +467,17 @@ function simpleTable(rows, cols, empty){
 }
 const depLink = r => `<button class="lnk" data-act="ficha" data-id="${esc(r['ID Alquiler'])}">${esc(nombre(r['ID Alquiler']))}</button>`;
 function renderDocs(){
-  $('v-docs').innerHTML = `<div class="panel"><h2>Actos administrativos (${DB.actos.length})</h2>${simpleTable(DB.actos, [
-    {h:'Alquiler', f:depLink},{h:'Referencia', f:r=>esc(r['Referencia del acto'])},{h:'Tipo', f:r=>esc(r['Tipo / descripción']||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)}], 'Sin actos cargados.')}</div>
+  $('v-docs').innerHTML = `<div class="panel"><h2>Resoluciones (${DB.actos.length})</h2>${simpleTable(DB.actos, [
+    {h:'Alquiler', f:depLink},{h:'Referencia', f:r=>esc(r['Referencia del acto'])},{h:'Tipo', f:r=>esc(r['Tipo / descripción']||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)}], 'Sin resoluciones cargadas.')}</div>
   <div class="panel" style="margin-top:14px"><h2>Expedientes (${DB.expedientes.length})</h2>${simpleTable(DB.expedientes, [
-    {h:'Alquiler', f:depLink},{h:'Expediente', f:r=>esc(r['Número de expediente'])},{h:'Acto', f:r=>esc(r['ID Acto relacionado']||'—')},{h:'Estado', f:r=>esc(r.Estado||'—')},{h:'Observaciones', f:r=>esc(r.Observaciones)}], 'Sin expedientes cargados.')}</div>
+    {h:'Alquiler', f:depLink},{h:'Expediente', f:r=>esc(r['Número de expediente'])},{h:'Resolución', f:r=>esc(r['ID Acto relacionado']||'—')},{h:'Estado', f:r=>esc(r.Estado||'—')},{h:'Observaciones', f:r=>esc(r.Observaciones)}], 'Sin expedientes cargados.')}</div>
   <div class="panel" style="margin-top:14px"><h2>Documentos y archivos (${DB.documentos.length})</h2>${simpleTable(DB.documentos, [
     {h:'Archivo', f:r=>`<a class="lnk" href="${safeUrl(r.Enlace)}" target="_blank" rel="noopener">${esc(r['Nombre archivo'])}</a>`},{h:'Pertenece a', f:docOwner},{h:'Categoría', f:r=>esc(r['Categoría']||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Subido por', f:r=>esc(r['Subido por'])}], 'Todavía no se subió ningún archivo.')}</div>`;
 }
 const montoCols = [{h:'Desde', f:r=>fmtDate(r['Vigente desde'])},{h:'Hasta', f:r=>fmtDate(r['Vigente hasta'])},{h:'Canon', n:1, f:r=>money(r['Canon locativo'])},{h:'Expensas', n:1, f:r=>money(r.Expensas)},{h:'Impuestos', n:1, f:r=>money(r.Impuestos)},{h:'Otros', n:1, f:r=>money(r['Otros conceptos'])},{h:'Total', n:1, f:r=>`<b>${money(r['Total mensual'])}</b>`}];
-const histCols = [{h:'Fecha', f:r=>esc(r.Fecha)},{h:'Usuario', f:r=>esc(r.Usuario)},{h:'Tipo', f:r=>esc(r.Tipo)},{h:'Detalle', f:r=>esc(r.Detalle)},{h:'Anterior', f:r=>esc(r['Valor anterior'])},{h:'Nuevo', f:r=>esc(r['Valor nuevo'])}];
-function renderMontos(){
-  $('v-montos').innerHTML = `<div class="panel"><h2>Historial de montos</h2><p class="mut">Los montos importados no tienen fecha de vigencia. Se completan desde la ficha con «Actualizar monto».</p>${simpleTable(DB.montos, [{h:'Alquiler', f:depLink}].concat(montoCols), 'Sin montos.')}</div>
-  <div class="panel" style="margin-top:14px"><h2>Auditoría · últimos movimientos</h2>${simpleTable(DB.historial, [{h:'Alquiler', f:r=>r['ID Alquiler']===''?'—':depLink(r)}].concat(histCols), 'Sin movimientos.')}</div>`;
-}
-
+const _histColsOld = [{h:'Fecha', f:r=>esc(r.Fecha)},{h:'Usuario', f:r=>esc(r.Usuario)},{h:'Tipo', f:r=>esc(r.Tipo)},{h:'Detalle', f:r=>esc(r.Detalle)},{h:'Anterior', f:r=>esc(r['Valor anterior'])},{h:'Nuevo', f:r=>esc(r['Valor nuevo'])}];
 /* ═════════ FICHA ═════════ */
+const LBL = {'Acto administrativo original':'Resolución original'};
 const F_GROUPS = [
   ['Identificación', [['Repartición contratante'],['Dependencia / Oficina'],['Domicilio'],['Descripción de actividad'],['Cantidad de agentes'],['Metros cuadrados / Observaciones']]],
   ['Contrato', [['Inicio contrato','d'],['Fin contrato','d'],['Período imputado'],['Cuota imputada'],['Total de cuotas'],['Acto administrativo original']]],
@@ -467,25 +489,25 @@ function renderFicha(){
   const actos = DB.actos.filter(r => String(r['ID Alquiler']) === String(id));
   const exps = DB.expedientes.filter(r => String(r['ID Alquiler']) === String(id));
   const mts = DB.montos.filter(r => String(r['ID Alquiler']) === String(id));
-  const hist = DB.historial.filter(r => String(r['ID Alquiler']) === String(id));
-  const tabs = [['datos','Datos'],['actos','Actos ('+actos.length+')'],['exps','Expedientes ('+exps.length+')'],['montos','Montos ('+mts.length+')'],['docs','Documentos ('+docsDe('Alquiler', id).length+')'],['hist','Historial']];
+  const hist = evDe('alq:' + id);
+  const tabs = [['datos','Datos'],['actos','Resoluciones ('+actos.length+')'],['exps','Expedientes ('+exps.length+')'],['montos','Montos ('+mts.length+')'],['docs','Documentos ('+docsDe('Alquiler', id).length+')'],['hist','Historial ('+hist.length+')']];
   const acts = (kind, r, key) => `<div class="rowacts"><button class="ghost sm" data-act="edit" data-kind="${kind}" data-id="${esc(r[key])}">Editar</button><button class="danger sm" data-act="del" data-kind="${kind}" data-id="${esc(r[key])}">Eliminar</button></div>`;
   let body = '';
   if (tab === 'datos'){
-    body = F_GROUPS.map(([t, fs]) => `<h3 style="margin:14px 0 6px">${t}</h3><div class="dl">${fs.map(([k, ty]) => `<div class="k">${esc(k)}</div><div>${ty==='m'?money(x[k]):ty==='d'?fmtDate(x[k]):esc(x[k]===''?'—':x[k])}</div>`).join('')}${t==='Contrato'?`<div class="k">Cuota actual (calculada)</div><div>${cuota(x)}</div>`:''}</div>`).join('');
+    body = F_GROUPS.map(([t, fs]) => `<h3 style="margin:14px 0 6px">${t}</h3><div class="dl">${fs.map(([k, ty]) => `<div class="k">${esc(LBL[k]||k)}</div><div>${ty==='m'?money(x[k]):ty==='d'?fmtDate(x[k]):esc(x[k]===''?'—':x[k])}</div>`).join('')}${t==='Contrato'?`<div class="k">Cuota actual (calculada)</div><div>${cuota(x)}</div>`:''}</div>`).join('');
   } else if (tab === 'actos'){
-    body = `<div class="tools"><span class="mut">Un registro por resolución o acto.</span><button data-act="new" data-kind="acto">+ Agregar acto</button></div>` +
-      simpleTable(actos, [{h:'Referencia', f:r=>esc(r['Referencia del acto'])},{h:'Tipo', f:r=>esc(r['Tipo / descripción']||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)},{h:'', f:r=>acts('acto', r, 'ID Acto')}], 'Sin actos.');
+    body = `<div class="tools"><span class="mut">Un registro por resolución.</span><button data-act="new" data-kind="acto">+ Agregar resolución</button></div>` +
+      simpleTable(actos, [{h:'Referencia', f:r=>esc(r['Referencia del acto'])},{h:'Tipo', f:r=>esc(r['Tipo / descripción']||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)},{h:'', f:r=>acts('acto', r, 'ID Acto')}], 'Sin resoluciones.');
   } else if (tab === 'exps'){
     body = `<div class="tools"><span class="mut">Expedientes vinculados a este alquiler.</span><button data-act="new" data-kind="exp">+ Agregar expediente</button></div>` +
-      simpleTable(exps, [{h:'Número', f:r=>esc(r['Número de expediente'])},{h:'Acto', f:r=>esc(r['ID Acto relacionado']||'—')},{h:'Estado', f:r=>esc(r.Estado||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)},{h:'', f:r=>acts('exp', r, 'ID Expediente')}], 'Sin expedientes.');
+      simpleTable(exps, [{h:'Número', f:r=>esc(r['Número de expediente'])},{h:'Resolución', f:r=>esc(r['ID Acto relacionado']||'—')},{h:'Estado', f:r=>esc(r.Estado||'—')},{h:'Fecha', f:r=>fmtDate(r.Fecha)},{h:'Observaciones', f:r=>esc(r.Observaciones)},{h:'', f:r=>acts('exp', r, 'ID Expediente')}], 'Sin expedientes.');
   } else if (tab === 'montos'){
     body = `<div class="tools"><span class="mut">«Actualizar monto» cierra el monto vigente y deja los nuevos importes como actuales.</span><button data-act="updMonto">Actualizar monto</button></div>` +
       simpleTable(mts, montoCols.concat([{h:'', f:r=>acts('monto', r, 'ID Monto')}]), 'Sin montos.');
   } else if (tab === 'docs'){
     body = docsPanel('Alquiler', id);
   } else {
-    body = simpleTable(hist, histCols, 'Sin movimientos registrados (se muestran los últimos ' + DB.historial.length + ' del sistema).');
+    body = `<p class="mut" style="margin-top:0">Todo lo que se agregó, cambió, borró o subió en este alquiler.</p>` + histTL(hist, 'Este alquiler todavía no tiene movimientos registrados.');
   }
   $('drawer').innerHTML = `<div class="dhead"><div><h2>${esc(x['Dependencia / Oficina'])}</h2><div class="mut">#${esc(id)} · ${esc(x.Domicilio)}</div><div style="margin-top:6px">${badge(e)} <span class="mut">Fin ${fmtDate(x['Fin contrato'])} · ${relDias(x)}</span></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost sm" data-act="editA">Editar</button><button class="danger sm" data-act="delA">Eliminar</button><button class="ghost sm" data-act="closeFicha">Cerrar ✕</button></div></div>
@@ -515,7 +537,7 @@ const A_FIELDS = [
   ['Contrato'],
   {name:'Inicio contrato', type:'date', req:1}, {name:'Fin contrato', type:'date', req:1},
   {name:'Período imputado', type:'text'}, {name:'Cuota imputada', type:'int'}, {name:'Total de cuotas', type:'int'},
-  {name:'Acto administrativo original', type:'text'},
+  {name:'Acto administrativo original', type:'text', label:'Resolución original'},
   ['Importes mensuales'],
   {name:'Canon locativo actual', type:'money', req:1}, {name:'Expensas actuales', type:'money'},
   {name:'Impuestos actuales', type:'money'}, {name:'Otros conceptos actuales', type:'money'}
@@ -556,15 +578,15 @@ function childCfg(kind){
   const id = ficha.id;
   const actosOpts = DB.actos.filter(r => String(r['ID Alquiler']) === String(id)).map(r => r['ID Acto']);
   return {
-    acto:{title:'acto', save:'saveActo', del:'deleteActo', key:'ID Acto', list:DB.actos, fields:[{name:'Referencia del acto', type:'text', req:1, full:1},{name:'Tipo / descripción', type:'text'},{name:'Fecha', type:'date'},{name:'Observaciones', type:'textarea', full:1}]},
-    exp:{title:'expediente', save:'saveExpediente', del:'deleteExpediente', key:'ID Expediente', list:DB.expedientes, fields:[{name:'Número de expediente', type:'text', req:1},{name:'ID Acto relacionado', type:'select', options:actosOpts, label:'Acto relacionado'},{name:'Estado', type:'select', options:ESTADOS_EXP},{name:'Fecha', type:'date'},{name:'Observaciones', type:'textarea', full:1}]},
+    acto:{title:'resolución', f:1, save:'saveActo', del:'deleteActo', key:'ID Acto', list:DB.actos, fields:[{name:'Referencia del acto', type:'text', req:1, full:1, label:'Referencia de la resolución'},{name:'Tipo / descripción', type:'text'},{name:'Fecha', type:'date'},{name:'Observaciones', type:'textarea', full:1}]},
+    exp:{title:'expediente', save:'saveExpediente', del:'deleteExpediente', key:'ID Expediente', list:DB.expedientes, fields:[{name:'Número de expediente', type:'text', req:1},{name:'ID Acto relacionado', type:'select', options:actosOpts, label:'Resolución relacionada'},{name:'Estado', type:'select', options:ESTADOS_EXP},{name:'Fecha', type:'date'},{name:'Observaciones', type:'textarea', full:1}]},
     monto:{title:'monto', save:'saveMonto', del:'deleteMonto', key:'ID Monto', list:DB.montos, fields:[{name:'Vigente desde', type:'date'},{name:'Vigente hasta', type:'date'},{name:'Canon locativo', type:'money', req:1},{name:'Expensas', type:'money'},{name:'Impuestos', type:'money'},{name:'Otros conceptos', type:'money'},{name:'Fuente / referencia', type:'text', full:1},{name:'Observaciones', type:'textarea', full:1}]}
   }[kind];
 }
 function formChild(kind, id){
   const c = childCfg(kind), row = id ? c.list.find(r => String(r[c.key]) === String(id)) : null;
   const money4 = kind === 'monto' ? ['Canon locativo','Expensas','Impuestos','Otros conceptos'] : null;
-  openModal((row ? 'Editar ' : 'Agregar ') + c.title, formHTML(c.fields, row) + (money4 ? totalBox() : ''),
+  openModal((row ? (c.f ? 'Editar ' : 'Editar ') : 'Agregar ') + c.title, formHTML(c.fields, row) + (money4 ? totalBox() : ''),
     d => { d['ID Alquiler'] = ficha.id; if (row) d[c.key] = row[c.key]; call(c.save, {data: d}, 'Guardado'); },
     money4 ? {live: liveTotal(money4)} : {});
 }
@@ -636,6 +658,7 @@ function necCard(n){
     return `<tr class="${o.Estado === 'Descartada' ? 'dim' : ''}"><td><button class="lnk" data-act="openO" data-id="${esc(o['ID Opción'])}">${esc(o.Domicilio)}</button><div class="mut">${esc(o['Zona / barrio'])}</div></td><td>${esc(o['Propietario / Inmobiliaria'] || '—')}</td>
       <td class="n ${over ? 'over' : ''}" ${over ? 'title="Supera el presupuesto máximo"' : ''}>${money(totalOpc(o) || '')}</td><td class="n">${o['Superficie (m²)'] ? esc(o['Superficie (m²)']) + ' m²' : '—'}</td>
       <td>${badgeO(o.Estado)}</td><td>${opcActiva(o) ? proxBadge(o) + '<div class="mut">' + esc(o['Próxima acción']) + '</div>' : (o.Estado === 'Descartada' ? '<span class="mut">' + esc(o['Motivo de descarte']) + '</span>' : '')}</td>
+      <td><button class="ghost sm" data-act="openO" data-tab="files" data-id="${esc(o['ID Opción'])}" title="Ver y subir archivos de esta opción">${ic('clip')} ${docsDe('Opción', o['ID Opción']).length}</button></td>
       <td><button class="ghost sm" data-act="openO" data-id="${esc(o['ID Opción'])}">Abrir</button></td></tr>`;
   }).join('');
   const nec = (t, c) => `<span class="badge ${c}">${esc(t)}</span>`;
@@ -643,8 +666,8 @@ function necCard(n){
     <div class="nmeta"><span>📍 ${esc(n['Zona / barrio buscado'] || 'Zona sin definir')}</span><span>👥 ${esc(n['Cantidad de agentes'] || '—')} agentes</span><span>📐 desde ${esc(n['Superficie mínima (m²)'] || '—')} m²</span><span>💲 hasta ${pres ? money(pres) : '—'}/mes</span>${n['Responsable'] ? `<span>Responsable: ${esc(n['Responsable'])}</span>` : ''}</div>
     ${n['Requisitos / observaciones'] ? `<div class="mut" style="margin-top:4px">${esc(n['Requisitos / observaciones'])}</div>` : ''}
     ${n['ID Alquiler resultante'] ? `<div style="margin-top:4px">➜ Alquiler <button class="lnk" data-act="ficha" data-id="${esc(n['ID Alquiler resultante'])}">#${esc(n['ID Alquiler resultante'])}</button></div>` : ''}</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm cta" data-act="newO" data-n="${esc(id)}">+ Opción</button><button class="ghost sm" data-act="compare" data-n="${esc(id)}" ${ops.length < 2 ? 'disabled' : ''}>Comparar</button><button class="ghost sm" data-act="editN" data-id="${esc(id)}">Editar</button><button class="danger sm" data-act="delN" data-id="${esc(id)}">Eliminar</button></div></div>
-    ${ops.length ? `<div class="tablewrap"><table><thead><tr><th>Opción</th><th>Propietario</th><th class="n">Canon + expensas</th><th class="n">Superficie</th><th>Estado</th><th>Próxima acción</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">Todavía no hay opciones para este efector. Agregá el primer lugar candidato.</div>'}</div>`;
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm cta" data-act="newO" data-n="${esc(id)}">+ Opción</button><button class="ghost sm" data-act="files" data-id="${esc(id)}">${ic('clip')} Archivos (${docsDe('Búsqueda', id).length})</button><button class="ghost sm" data-act="nhist" data-id="${esc(id)}">Historial</button><button class="ghost sm" data-act="compare" data-n="${esc(id)}" ${ops.length < 2 ? 'disabled' : ''}>Comparar</button><button class="ghost sm" data-act="editN" data-id="${esc(id)}">Editar</button><button class="danger sm" data-act="delN" data-id="${esc(id)}">Eliminar</button></div></div>
+    ${ops.length ? `<div class="tablewrap"><table><thead><tr><th>Opción</th><th>Propietario</th><th class="n">Canon + expensas</th><th class="n">Superficie</th><th>Estado</th><th>Próxima acción</th><th>Archivos</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">Todavía no hay opciones para este efector. Agregá el primer lugar candidato.</div>'}</div>`;
 }
 
 /* ── Ficha de una opción ── */
@@ -652,7 +675,7 @@ function openOpc(id, tab){ ficha = null; opcFicha = {id, tab: tab || 'seg'}; ren
 function renderOpc(){
   const o = opcById(opcFicha.id); if (!o){ closeFicha(); return; }
   const n = necById(o['ID Necesidad']), tab = opcFicha.tab, segs = segDe(o['ID Opción']), dk = docsOk(o);
-  const tabs = [['seg', 'Seguimiento (' + segs.length + ')'], ['datos', 'Datos'], ['files', 'Archivos (' + docsDe('Opción', o['ID Opción']).length + ')'], ['docs', 'Lista de papeles (' + dk.length + '/' + DOCS.length + ')']];
+  const tabs = [['seg', 'Seguimiento (' + segs.length + ')'], ['datos', 'Datos'], ['files', 'Archivos (' + docsDe('Opción', o['ID Opción']).length + ')'], ['docs', 'Lista de papeles (' + dk.length + '/' + DOCS.length + ')'], ['hist', 'Historial (' + evDe('opc:' + o['ID Opción']).length + ')']];
   const cerrada = ['Elegida','Descartada'].includes(o.Estado);
   let body = '';
   if (tab === 'seg'){
@@ -667,6 +690,8 @@ function renderOpc(){
     body = `<div class="dl">${rowsDl.map(([k, v]) => `<div class="k">${esc(k)}</div><div>${esc(v === '' || v == null ? '—' : v)}</div>`).join('')}</div>`;
   } else if (tab === 'files'){
     body = docsPanel('Opción', o['ID Opción']);
+  } else if (tab === 'hist'){
+    body = histTL(evDe('opc:' + o['ID Opción']), 'Esta opción todavía no tiene movimientos.');
   } else {
     body = `<p class="mut" style="margin-top:0">Marcá lo que ya entregó o mostró el propietario.</p>` + DOCS.map((d, i) => `<label class="chk"><input type="checkbox" data-act="doc" data-i="${i}" ${dk.includes(d) ? 'checked' : ''}> ${esc(d)}</label>`).join('');
   }
@@ -740,8 +765,71 @@ function formComparar(necId){
 }
 
 
+
+/* ═════════ HISTORIAL (logs) ═════════ */
+const TIPO_B = {ALTA:'b-vig', 'MODIFICACIÓN':'b-info', BAJA:'b-venc', ARCHIVO:'b-vio'};
+const TIPO_C = {ALTA:'var(--ok)', 'MODIFICACIÓN':'#1d5a9c', BAJA:'var(--bad)', ARCHIVO:'var(--violet)'};
+function fmtTs(v){
+  if (v instanceof Date) v = v.toISOString();
+  const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : esc(v);
+}
+const evMod = r => r['Módulo'] || (r.Tipo === 'MONTO' ? 'Monto' : '—');
+const evTipo = r => r.Tipo === 'MONTO' ? 'MODIFICACIÓN' : r.Tipo;
+function evRef(r){
+  const a = String(r['Ámbito'] || ''), ref = esc(r.Referencia || '');
+  if (a.startsWith('opc:') && opcById(a.slice(4))) return `<button class="lnk" data-act="openO" data-id="${esc(a.slice(4))}">${ref || 'Opción ' + esc(a.slice(4))}</button>`;
+  if (a.startsWith('alq:') && byId(a.slice(4))) return `<button class="lnk" data-act="ficha" data-id="${esc(a.slice(4))}">${esc(nombre(a.slice(4)))}</button>`;
+  if (!a && r['ID Alquiler'] !== '' && byId(r['ID Alquiler'])) return depLink(r);
+  return ref || '<span class="mut">—</span>';
+}
+// historial de un ámbito: sin Ámbito (filas viejas) se asigna por ID Alquiler
+const evDe = (...ambs) => DB.historial.filter(r => { const a = String(r['Ámbito'] || ''); return ambs.includes(a) || (!a && ambs.includes('alq:' + r['ID Alquiler'])); });
+function histTL(rows, empty){
+  if (!rows.length) return `<div class="empty panel">${esc(empty || 'Todavía no hay movimientos registrados.')}</div>`;
+  return `<div class="tl hl">${rows.map(r => { const t = evTipo(r); return `<div class="tli" style="border-left-color:${TIPO_C[t] || 'var(--teal)'}">
+    <div class="th"><b>${fmtTs(r.Fecha)}</b><span class="badge ${TIPO_B[t] || 'b-sin'}">${esc(t)}</span><span class="badge b-sin">${esc(evMod(r))}</span>${r.Usuario ? `<span class="mut">${esc(r.Usuario)}</span>` : ''}</div>
+    <div>${esc(r.Detalle)}</div>${r['Valor anterior'] !== '' || r['Valor nuevo'] !== '' ? `<div class="nx"><span class="mut">Antes:</span> ${esc(r['Valor anterior'] === '' ? '—' : r['Valor anterior'])} <span class="mut">→ Ahora:</span> <b>${esc(r['Valor nuevo'] === '' ? '—' : r['Valor nuevo'])}</b></div>` : ''}</div>`; }).join('')}</div>`;
+}
+let histN = 150;
+function histFiltrado(){
+  const q = $('hq').value.trim().toLowerCase(), m = $('hmod').value, t = $('htipo').value, u = $('husr').value;
+  return DB.historial.filter(r => (!m || evMod(r) === m) && (!t || evTipo(r) === t) && (!u || r.Usuario === u) &&
+    (!q || [r.Detalle, r.Referencia, r.Usuario, r['Valor anterior'], r['Valor nuevo'], evMod(r)].join(' ').toLowerCase().includes(q)));
+}
+function renderHist(){
+  const fill = (id, vals, all) => { const el = $(id), cur = el.value; el.innerHTML = `<option value="">${all}</option>` + vals.map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join(''); };
+  fill('hmod', [...new Set(DB.historial.map(evMod))].sort(), 'Todos los módulos');
+  fill('husr', [...new Set(DB.historial.map(r => r.Usuario).filter(Boolean))].sort(), 'Todos los usuarios');
+  const rows = histFiltrado(), shown = rows.slice(0, histN);
+  $('histList').innerHTML = rows.length ? `<div class="panel" style="padding:0;overflow:hidden">${simpleTable(shown, [
+    {h:'Fecha', f:r=>fmtTs(r.Fecha)},{h:'Usuario', f:r=>esc(r.Usuario)},{h:'Tipo', f:r=>{const t = evTipo(r); return `<span class="badge ${TIPO_B[t] || 'b-sin'}">${esc(t)}</span>`;}},
+    {h:'Módulo', f:r=>esc(evMod(r))},{h:'Registro', f:evRef},{h:'Detalle', f:r=>esc(r.Detalle)},{h:'Antes', f:r=>esc(r['Valor anterior'])},{h:'Ahora', f:r=>esc(r['Valor nuevo'])}], '')}</div>
+    <div class="mut" style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Mostrando ${shown.length} de ${rows.length} movimientos${DB.historial.length >= 1000 ? ' (los últimos 1000 del sistema)' : ''}${rows.length > shown.length ? ' <button class="ghost sm" data-act="histMas">Ver más</button>' : ''}</div>`
+    : '<div class="empty panel">No hay movimientos que coincidan.</div>';
+}
+function exportHist(){
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const cols = ['Fecha','Usuario','Tipo','Módulo','Referencia','Detalle','Valor anterior','Valor nuevo'];
+  const lines = [cols.map(cell).join(';')].concat(histFiltrado().map(r => [r.Fecha, r.Usuario, evTipo(r), evMod(r), r.Referencia, r.Detalle, r['Valor anterior'], r['Valor nuevo']].map(cell).join(';')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'}));
+  a.download = 'historial_' + isoDate(TODAY) + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ── Búsqueda: archivos e historial ── */
+function openNec(id, tab){
+  const n = necById(id); if (!n) return; tab = tab || 'files';
+  const ops = opcDe(id).map(o => 'opc:' + o['ID Opción']);
+  const ev = evDe('bus:' + id, ...ops), nf = docsDe('Búsqueda', id).length;
+  const tabs = [['files', 'Archivos (' + nf + ')'], ['hist', 'Historial (' + ev.length + ')']];
+  const body = tab === 'files' ? docsPanel('Búsqueda', id) : histTL(ev, 'Todavía no hay movimientos de esta búsqueda.');
+  openModal('Búsqueda · ' + n['Efector / Dependencia'], `<div class="dtabs" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button type="button" data-act="ntab" data-id="${esc(id)}" data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`,
+    () => closeModal(), {wide:1, noCancel:1, ok:'Cerrar'});
+}
+
 /* ═════════ DOCUMENTOS (Drive) ═════════ */
-const CAT_ALQ = ['Contrato','Resolución / acto administrativo','Expediente','Plano / habilitación','Factura / recibo','Fotos','Otro'];
+const CAT_ALQ = ['Contrato','Resolución','Expediente','Plano / habilitación','Factura / recibo','Fotos','Otro'];
+const CAT_NEC = ['Pedido / nota del efector','Requisitos','Resolución','Otro'];
 const CAT_OPC = DOCS.concat(['Fotos de la visita','Oferta / presupuesto','Otro']);
 const MAX_MB = 8;
 const docsDe = (tipo, id) => DB.documentos.filter(d => d['Tipo entidad'] === tipo && String(d['ID Entidad']) === String(id));
@@ -750,6 +838,7 @@ const extOf = n => (String(n).match(/\.([A-Za-z0-9]+)$/) || [, ''])[1].toLowerCa
 const ftClass = e => e === 'pdf' ? 'pdf' : /^(jpe?g|png|webp|heic|gif)$/.test(e) ? 'img' : /^(docx?|odt|txt)$/.test(e) ? 'doc' : /^(xlsx?|ods|csv)$/.test(e) ? 'xls' : '';
 const fmtSize = kb => kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
 function docOwner(r){
+  if (r['Tipo entidad'] === 'Búsqueda'){ const n = necById(r['ID Entidad']); return n ? `<span class="badge b-vio">Búsqueda</span> <button class="lnk" data-act="files" data-id="${esc(n['ID Necesidad'])}">${esc(n['Efector / Dependencia'])}</button>` : esc(r['ID Entidad']); }
   if (r['Tipo entidad'] === 'Alquiler') return `<button class="lnk" data-act="ficha" data-id="${esc(r['ID Entidad'])}">${esc(nombre(r['ID Entidad']))}</button>`;
   const o = opcById(r['ID Entidad']);
   return o ? `<span class="badge b-vio">Posible</span> <button class="lnk" data-act="openO" data-id="${esc(o['ID Opción'])}">${esc(o.Domicilio)}</button>` : esc(r['ID Entidad']);
@@ -760,15 +849,15 @@ function fileCard(d){
     <div class="fi"><a class="lnk" href="${url}" target="_blank" rel="noopener">${esc(d['Nombre archivo'])}</a>
     <div class="fmeta">${d['Categoría'] ? `<span class="badge b-info">${esc(d['Categoría'])}</span>` : ''}<span>${fmtDate(d.Fecha)}</span><span>${fmtSize(num(d['Tamaño (KB)']))}</span>${d['Subido por'] ? `<span>por ${esc(d['Subido por'])}</span>` : ''}</div>
     ${d['Descripción'] ? `<div class="mut" style="margin-top:3px">${esc(d['Descripción'])}</div>` : ''}</div>
-    <div class="rowacts"><a class="btn ghost sm" href="${url}" target="_blank" rel="noopener">Abrir ${ic('clip')}</a><button class="danger sm" data-act="delDoc" data-id="${esc(d['ID Documento'])}">Eliminar</button></div></div>`;
+    <div class="rowacts"><a class="btn ghost sm" href="${url}" target="_blank" rel="noopener">Abrir ${ic('clip')}</a><button type="button" class="danger sm" data-act="delDoc" data-id="${esc(d['ID Documento'])}">Eliminar</button></div></div>`;
 }
 function docsPanel(tipo, id){
   const ds = docsDe(tipo, id);
-  return `<div class="tools"><span class="mut">Los archivos se guardan en Drive y el enlace queda registrado en la planilla.</span><button class="cta" data-act="upload" data-tipo="${esc(tipo)}" data-eid="${esc(id)}">${ic('upload')} Subir archivos</button></div>` +
+  return `<div class="tools"><span class="mut">Los archivos se guardan en Drive y el enlace queda registrado en la planilla.</span><button type="button" class="cta" data-act="upload" data-tipo="${esc(tipo)}" data-eid="${esc(id)}">${ic('upload')} Subir archivos</button></div>` +
     (ds.length ? `<div class="files">${ds.map(fileCard).join('')}</div>` : '<div class="empty panel">Todavía no hay archivos cargados.</div>');
 }
 function formUpload(tipo, id){
-  const cats = tipo === 'Alquiler' ? CAT_ALQ : CAT_OPC;
+  const cats = tipo === 'Alquiler' ? CAT_ALQ : tipo === 'Búsqueda' ? CAT_NEC : CAT_OPC;
   openModal('Subir archivos', `<div class="fields">
     <label class="full dz" id="dz">${ic('upload')}<b>Tocá para elegir archivos</b><span>o arrastralos hasta acá</span><small>PDF, fotos, Word o Excel · hasta ${MAX_MB} MB cada uno · las fotos se reducen solas</small>
       <input type="file" id="fileIn" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv" hidden></label>
@@ -815,6 +904,7 @@ async function subirArchivos(tipo, id, cat, desc){
     else { toast((ok ? ok + ' subido(s). ' : '') + e.message, true); btn.disabled = false; btn.textContent = 'Subir'; }
   } finally { busy = false; }
   if (ok) await load();
+  if (tipo === 'Búsqueda') openNec(id, 'files');
 }
 
 /* ═════════ ANIMACIONES Y ADAPTACIÓN A CELULAR ═════════ */
@@ -862,7 +952,8 @@ function exportCSV(){
 function setView(v){
   const changed = v !== view;
   view = v; document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ['inicio','alquileres','posibles','docs','montos'].forEach(k => $('v-' + k).classList.toggle('hidden', k !== v));
+  if (v === 'calculo'){ const fr = $('calcFrame'); if (!fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
+  ['inicio','alquileres','posibles','docs','calculo','historial'].forEach(k => $('v-' + k).classList.toggle('hidden', k !== v));
   toggleMenu(false); if (changed || v) enter(v); window.scrollTo({top: 0});
 }
 document.addEventListener('click', e => {
@@ -873,7 +964,7 @@ document.addEventListener('click', e => {
     case 'reload': toggleMenu(false); load(); break;
     case 'menu': toggleMenu(); break;
     case 'upload': formUpload(d.tipo, d.eid); break;
-    case 'delDoc': if (confirm('¿Eliminar este archivo?\n\nSe quita de la ficha y, si ya no lo usa otra, se envía a la papelera de Drive.')) call('deleteDocumento', {id}, 'Archivo eliminado'); break;
+    case 'delDoc': if (confirm('¿Eliminar este archivo?\n\nSe quita de la ficha y, si ya no lo usa otra, se envía a la papelera de Drive.')) { const dd = DB.documentos.find(x => String(x['ID Documento']) === String(id)); call('deleteDocumento', {id}, 'Archivo eliminado').then(() => { if (dd && dd['Tipo entidad'] === 'Búsqueda') openNec(dd['ID Entidad'], 'files'); }); } break;
     case 'logout': toggleMenu(false); store.del('s','tk'); DB = {alquileres:[], actos:[], expedientes:[], montos:[], historial:[], necesidades:[], opciones:[], seguimientos:[], documentos:[]}; closeFicha(); renderAll(); showLogin(); break;
     case 'sort': sort = {k: d.k, dir: sort.k === d.k ? -sort.dir : 1}; renderList(); break;
     case 'export': exportCSV(); break;
@@ -884,12 +975,12 @@ document.addEventListener('click', e => {
     case 'editA': formAlquiler(byId(ficha.id)); break;
     case 'delA': {
       const x = byId(ficha.id), n = [DB.actos, DB.expedientes, DB.montos].map(l => l.filter(r => String(r['ID Alquiler']) === String(x.ID)).length);
-      if (confirm(`¿Eliminar «${x['Dependencia / Oficina']}»?\n\nSe borrarán también ${n[0]} actos, ${n[1]} expedientes y ${n[2]} montos. Esta acción no se puede deshacer.`))
+      if (confirm(`¿Eliminar «${x['Dependencia / Oficina']}»?\n\nSe borrarán también ${n[0]} resoluciones, ${n[1]} expedientes y ${n[2]} montos. Esta acción no se puede deshacer.`))
         call('deleteAlquiler', {id: x.ID}, 'Alquiler eliminado').then(r => { if (r) closeFicha(); });
       break; }
     case 'new': formChild(d.kind); break;
     case 'edit': formChild(d.kind, id); break;
-    case 'del': { const c = childCfg(d.kind); if (confirm('¿Eliminar este ' + c.title + '?')) call(c.del, {id}, 'Eliminado'); break; }
+    case 'del': { const c = childCfg(d.kind); if (confirm('¿Eliminar ' + (c.f ? 'esta ' : 'este ') + c.title + '?')) call(c.del, {id}, 'Eliminado'); break; }
     case 'updMonto': formUpdMonto(); break;
     case 'newN': formNec(null); break;
     case 'editN': formNec(necById(id)); break;
@@ -899,7 +990,12 @@ document.addEventListener('click', e => {
       break; }
     case 'newO': formOpc(d.n); break;
     case 'editO': { const o = opcById(opcFicha.id); formOpc(o['ID Necesidad'], o); break; }
-    case 'openO': openOpc(id); break;
+    case 'openO': openOpc(id, d.tab); break;
+    case 'files': openNec(id, 'files'); break;
+    case 'nhist': openNec(id, 'hist'); break;
+    case 'ntab': openNec(id, d.t); break;
+    case 'histMas': histN += 150; renderHist(); break;
+    case 'exportH': exportHist(); break;
     case 'otab': opcFicha.tab = d.t; renderOpc(); break;
     case 'delO': {
       const ns = segDe(opcFicha.id).length;
@@ -919,6 +1015,7 @@ document.addEventListener('click', e => {
   }
 });
 $('fSort').onchange = () => { sort = {k: $('fSort').value, dir: 1}; renderList(); };
+['hq','hmod','htipo','husr'].forEach(k => { $(k).oninput = () => { histN = 150; renderHist(); }; });
 $('q').oninput = renderList; $('qn').oninput = renderPosibles; $('fnec').onchange = renderPosibles; $('fEstado').onchange = renderList;
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (document.body.classList.contains('menu-open')) toggleMenu(false); else if (!$('modal').classList.contains('hidden')) closeModal(); else if (ficha || opcFicha) closeFicha(); } });
 $('modal').addEventListener('mousedown', e => { if (e.target === $('modal')) closeModal(); });
